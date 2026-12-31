@@ -11,7 +11,9 @@
 ![Postgres](https://img.shields.io/badge/Postgres-pgvector-4169E1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-**[Open the live demo](https://ask-my-docs-rwj3.onrender.com)** · [Architecture](docs/architecture.md) · [Security](docs/security.md)
+**Live demo: [https://ask-my-docs-rwj3.onrender.com](https://ask-my-docs-rwj3.onrender.com)**
+
+[Architecture](docs/architecture.md) · [Security](docs/security.md)
 
 </div>
 
