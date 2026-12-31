@@ -11,8 +11,6 @@ services:
       - key: CLIENT_IP_HEADER
         value: cf-connecting-ip
       # sync: false means Render asks for the value, so secrets stay out of Git.
-      - key: SIGNUP_CODE
-        sync: false
       - key: DATABASE_URL
         sync: false
       - key: GEMINI_API_KEY

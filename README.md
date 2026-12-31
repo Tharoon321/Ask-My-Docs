@@ -19,7 +19,7 @@
 
 ![A question answered from an uploaded PDF, with the cited passage open](docs/screenshot.jpg)
 
-> The demo runs on a free server that sleeps when it is idle, so the first visit may take a minute to load. Creating an account requires an invite code, which is available on request.
+> The demo runs on a free server that sleeps when it is idle, so the first visit may take a minute to load. Anyone can create an account, and a sample handbook is included for a quick test.
 
 ## Overview
 
@@ -166,7 +166,7 @@ The tests call the real API against a real database. Gemini and Cohere are repla
 
 1. Create a free Postgres database on [Neon](https://neon.com) and copy its connection string.
 2. In [Render](https://dashboard.render.com), select **New > Blueprint** and choose this repository. The configuration is read from `render.yaml`.
-3. Enter the connection string as `DATABASE_URL`, followed by the two API keys and an invite code.
+3. Enter the connection string as `DATABASE_URL`, followed by the two API keys. To limit who can sign up, add `SIGNUP_CODE` as well.
 
 ## Known limitations
 
