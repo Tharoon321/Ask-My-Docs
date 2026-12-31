@@ -1,129 +1,177 @@
+<div align="center">
+
 # Ask My Docs
 
-Upload documents, ask questions in plain English, and get short answers that link to the exact passages they came from.
+**Ask questions about your own documents and receive short answers with their sources.**
 
-This is a full-stack Retrieval-Augmented Generation (RAG) app: a FastAPI backend and a React frontend, shipped as one Docker container. Each user logs in and sees only their own documents.
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB)
+![Postgres](https://img.shields.io/badge/Postgres-pgvector-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-![Ask My Docs answering a question and showing the passage it used](docs/screenshot.jpg)
+**[Open the live demo](https://ask-my-docs-rwj3.onrender.com)** · [Architecture](docs/architecture.md) · [Security](docs/security.md)
+
+</div>
+
+![A question answered from an uploaded PDF, with the cited passage open](docs/screenshot.jpg)
+
+> The demo runs on a free server that sleeps when it is idle, so the first visit may take a minute to load. Creating an account requires an invite code, which is available on request.
+
+## Overview
+
+Ask My Docs is a full-stack application built on Retrieval-Augmented Generation (RAG). A user uploads documents and asks questions in plain English. The answer is written from passages found in those documents, and every citation opens the original text so that the reader can check it.
+
+When the documents do not contain the answer, the model is instructed to say so.
+
+## Features
+
+- **Hybrid search.** Keyword and vector search run together, which covers exact terms such as error codes as well as questions that are worded differently from the document.
+- **Cited answers.** Each source number opens the passage behind the answer. Citations that point to a source that does not exist are removed.
+- **Common file types.** PDF, Word (`.docx`), text and Markdown files are supported.
+- **Private accounts.** Every user has a separate library, and all queries are filtered by owner.
+- **Works on phones.** The layout adapts to small screens, and the 3D scene can be switched off.
+
+<div align="center">
+<img src="docs/screenshot-phone.jpg" alt="The app on a phone" width="280">
+</div>
 
 ## How it works
 
+**Uploading a document**
+
 ```mermaid
 flowchart LR
-    subgraph Upload
-        D[Document] --> C[Split into chunks] --> E[Embed with Gemini] --> Q[(Postgres + pgvector)]
-    end
-    subgraph Ask
-        U[Question] --> K[Keyword search: BM25]
-        U --> V[Vector search: pgvector]
-        K --> F[Merge rankings: RRF]
-        V --> F
-        F --> R[Rerank: Cohere] --> G[Write answer: Gemini] --> X[Check citations]
-    end
-    Q -.-> K
-    Q -.-> V
+    A[Read the file<br/>in the browser] --> B[Split into<br/>200-word chunks] --> C[Embed<br/>with Gemini] --> D[(Postgres<br/>+ pgvector)]
 ```
 
-**Upload**
+Neighbouring chunks share 40 words, so a sentence on a boundary stays complete in at least one of them. Gemini converts each chunk into a vector of 768 numbers that represents its meaning. Uploading a file with the same name replaces the earlier version.
 
-1. The browser reads the text out of the file, including PDF and Word files, and sends only the text.
-2. The text is split into 200-word chunks. Neighbours share 40 words, so a sentence on a boundary stays complete in at least one chunk.
-3. Gemini turns each chunk into a 768-number vector that captures its meaning.
-4. The vectors and the original text are stored in the database. Uploading a file with the same name replaces the old version.
+**Asking a question**
 
-**Ask**
+```mermaid
+flowchart TD
+    Q[Question] --> K[Keyword search<br/>BM25]
+    Q --> V[Vector search<br/>pgvector]
+    K --> F[Merge both rankings<br/>Reciprocal Rank Fusion]
+    V --> F
+    F --> R[Keep the best five<br/>Cohere Rerank]
+    R --> G[Write the answer<br/>Gemini]
+    G --> C[Check the citations]
+```
 
-1. Two searches run. BM25 finds exact words, such as an error code. Vector search finds similar meaning, so "time off for adoption" matches "parental leave".
-2. Reciprocal Rank Fusion merges both lists by position, because their scores are on different scales.
-3. A Cohere cross-encoder reads the question with each candidate and keeps the best five chunks.
-4. Gemini answers using only those chunks and cites them as `[1]`, `[2]`.
-5. The backend removes any citation to a source that doesn't exist and returns the passages that were cited.
+The two searches score results on different scales. For that reason, their rankings are merged by position. A Cohere model then reads the question next to each candidate and selects five chunks, which are the only text Gemini receives.
+
+## Technology
+
+| Area | Tools |
+| --- | --- |
+| Backend | Python 3.12, FastAPI, SQLAlchemy |
+| Frontend | React 19, Vite, three.js |
+| Database | Postgres with pgvector on the server, SQLite for local work |
+| AI services | Gemini for embeddings and answers, Cohere for reranking |
+| Security | Argon2id password hashing, server-side sessions, rate limits, Content Security Policy |
+| Delivery | Docker, GitHub Actions, Render, Neon |
+
+## Design decisions
+
+| Decision | Reason |
+| --- | --- |
+| One Postgres database for accounts and vectors | There is a single service to run, and a document is replaced in one transaction. If an upload fails, the earlier version remains. |
+| Exact vector search without an index | A user can store ten documents at most, so comparing every chunk is fast and always finds the closest match. |
+| Files are read in the browser | An untrusted PDF or Word file is never opened on the server, which also saves memory. |
+| Sessions are stored on the server | Logging out ends a session at once. Only a hash of each token is saved. |
+| Reranking is optional at run time | If Cohere is unavailable, the failure is logged and the merged ranking is used. |
+| One container | FastAPI serves the React build, so the app has one address and needs no CORS configuration. |
 
 ## Project structure
 
 ```text
 backend/
   app/
-    main.py        Builds the app: routes, error handlers, React files
-    api/           HTTP only: endpoints, security checks, schemas, error responses
-    services/      What the app does: accounts, limits, documents, questions
-    rag/           The pipeline, one file per stage
-    core/          Settings, API clients, SQL database, password hashing
-  tests/
-    unit/          One function at a time
-    integration/   Upload and ask through the real API
-frontend/src/
-  api/             Every call to the backend
-  files/           Read the text out of a PDF, Word, text or Markdown file
-  hooks/           State and logic: account, documents, chat, motion
-  pages/           Login and workspace
-  components/      Parts of a page
-  scene/           The 3D scene behind both pages
-docs/              Architecture and security notes
+    api/           Endpoints, request validation and security checks
+    services/      Accounts, limits, documents and questions
+    rag/           The retrieval pipeline, with one file per stage
+    core/          Settings, database and API clients
+  tests/           Unit and integration tests
+frontend/
+  src/
+    pages/         Login and workspace
+    components/    Parts of a page
+    hooks/         State and logic
+    files/         Readers for PDF, Word and text files
+    scene/         The 3D scene
+    api/           Calls to the backend
+docs/              Architecture, security notes and sample documents
 ```
 
-Requests move in one direction: `api` calls `services`, which calls `rag`. [docs/architecture.md](docs/architecture.md) follows an upload and a question through the code file by file.
+Calls move in one direction, from `api` to `services` to `rag`. The [architecture guide](docs/architecture.md) follows an upload and a question through the code, file by file.
 
-## Design decisions
+## Getting started
 
-- **One database for accounts and vectors.** Accounts already needed SQL, and pgvector adds vector search to Postgres, so there is no second service to run. A user's old document is replaced in one transaction: a failed upload changes nothing. Locally the same code runs on SQLite, with cosine distance added as a Python function.
-- **Vector search is exact, without an index.** Each user has at most 10 documents, so comparing the question with all of their chunks is fast and never misses the best match. With far more text per user, the next step is a pgvector HNSW index.
-- **Sessions are stored on the server, not in a JWT.** Logging out ends the session immediately, and a leaked table can't be used to log in.
-- **The database is the only place document text is stored.** The BM25 index is held in memory and rebuilt from the database, so a restart loses nothing.
-- **Reranking is optional at runtime.** If Cohere fails, the app logs it and uses the fused order.
-- **One container.** FastAPI serves the frontend, so there is one URL, one deployment, and no CORS setup.
-- **PDF and Word files are read in the browser.** Parsing untrusted files is a common source of attacks and uses a lot of memory. A harmful file only meets the browser's sandbox, never the server. Each reader loads only when someone picks that kind of file.
-- **Endpoints use `def`, not `async def`.** The SDK calls block, so FastAPI runs them in a thread pool and other requests keep moving.
-- **The 3D scene shows what the app does.** Pages split into chunks when they are uploaded or searched, and the page an answer cites is turned to the front and highlighted. It loads after the page is usable, follows the device's reduced-motion setting, and can be switched off in the app.
+The project requires Python 3.12 and Node.js 24. API keys for [Gemini](https://aistudio.google.com/apikey) and [Cohere](https://dashboard.cohere.com/api-keys) are free.
 
-## Limits
-
-- Passwords can't be changed or reset, because the app doesn't collect email addresses.
-- [docs/security.md](docs/security.md) lists what the app defends against and what it doesn't.
-- The BM25 indexes live in one process, so running several servers would need a shared index, such as Postgres full-text search.
-- Only PDF, Word (`.docx`), text and Markdown files are supported, up to 20 MB and 200,000 characters each and 10 per user. Scanned PDFs are refused, because they hold pictures of text. Reading PDFs needs a browser from 2024 or later.
-- On Gemini's free tier, documents over about 30 pages can take a few minutes, because it embeds 100 chunks a minute.
-- The citation check proves that a cited source exists, not that it supports the sentence.
-
-## Run it locally
-
-You need Python 3.12, Node.js 24, and free API keys for [Gemini](https://aistudio.google.com/apikey) and [Cohere](https://dashboard.cohere.com/api-keys).
+**1. Build the frontend**
 
 ```bash
 cd frontend
 npm install
 npm run build
+```
 
+**2. Install the backend**
+
+```bash
 cd ../backend
 python -m venv .venv
-.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
+.venv\Scripts\activate          # macOS and Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
-copy .env.example .env          # macOS/Linux: cp; then add your keys
+copy .env.example .env          # macOS and Linux: cp .env.example .env
+```
+
+**3. Add the two API keys to `.env`, then start the server**
+
+```bash
 uvicorn app.main:app --reload
 ```
 
-Open http://localhost:8000 and create an account. API docs are at http://localhost:8000/docs when `APP_ENV=development`.
+The app is then available at http://localhost:8000, and its API documentation at http://localhost:8000/docs. To try it, upload [sunrise-cafe.pdf](docs/samples/sunrise-cafe.pdf) and ask "The coffee machine shows E17, what do I do?"
 
-Accounts and documents are kept in `backend/local.db`. For frontend work, run `npm run dev` in `frontend` while the backend is running.
+Local data is kept in `backend/local.db`. During frontend work, `npm run dev` reloads the page after each change while the backend is running.
 
-To try it out, upload [docs/samples/sunrise-cafe.md](docs/samples/sunrise-cafe.md) and ask "The coffee machine shows E17, what do I do?"
+### Settings
 
-## Test
+| Variable | Purpose |
+| --- | --- |
+| `GEMINI_API_KEY` | Embeddings and answers. Required. |
+| `CO_API_KEY` | Reranking. Without it, the merged ranking is used. |
+| `DATABASE_URL` | Postgres address. SQLite is used when it is empty. |
+| `SIGNUP_CODE` | When set, new users must enter this code. |
+| `APP_ENV` | `development` enables the API documentation and login over HTTP. |
+
+## Testing
 
 ```bash
 cd backend
 pytest
 ruff check .
-ruff format --check .
 ```
 
-The tests run the real API with a SQLite database. Gemini and Cohere are replaced with fakes, so no keys are needed. CI runs the same commands, repeats the integration tests on Postgres with pgvector, checks packages for known vulnerabilities, and builds the Docker image.
+The tests call the real API against a real database. Gemini and Cohere are replaced with fakes, so no keys are needed. On every push, GitHub Actions repeats the integration tests on Postgres and scans the packages for known vulnerabilities. It also builds the Docker image.
 
-## Deploy for free
+## Deployment
 
-1. Create a free Postgres database at [Neon](https://neon.com) and copy its connection string. Without it, accounts and documents are lost whenever the server restarts.
-2. In [Render](https://dashboard.render.com), choose **New > Blueprint** and select this repository. Render reads `render.yaml`.
-3. Enter the values when asked: the Neon connection string as `DATABASE_URL`, and the Gemini and Cohere keys. For `SIGNUP_CODE`, choose a code and give it to the people you want to let in.
-4. Open the `onrender.com` address that Render shows, on a computer or a phone.
+1. Create a free Postgres database on [Neon](https://neon.com) and copy its connection string.
+2. In [Render](https://dashboard.render.com), select **New > Blueprint** and choose this repository. The configuration is read from `render.yaml`.
+3. Enter the connection string as `DATABASE_URL`, followed by the two API keys and an invite code.
 
-Render's free tier sleeps after 15 idle minutes, so the first visit after that takes about a minute. Nothing is lost, because the data is in Neon.
+## Known limitations
+
+- A file can hold up to 200,000 characters, which is about 60 pages. Scanned PDFs are refused because they contain images of text.
+- On the free Gemini plan, a document longer than about 30 pages can take a few minutes to process.
+- Passwords cannot be reset, as the app does not collect email addresses.
+- The citation check confirms that a source exists. It does not confirm that the source supports the sentence.
+- Keyword indexes are held in the memory of one process. Running several servers would require a shared index, such as Postgres full-text search.
+
+The [security notes](docs/security.md) describe the defences in place and the gaps that remain.
