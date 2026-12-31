@@ -1,11 +1,16 @@
-FROM python:3.11-slim
+# Stage 1: build the React app into plain HTML, CSS and JS files.
+FROM node:24-alpine AS frontend
+WORKDIR /frontend
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend ./
+RUN npm run build
 
-WORKDIR /app
-
-COPY requirements.txt .
-
+# Stage 2: the Python server, which also serves the files built above.
+FROM python:3.12-slim
+WORKDIR /project/backend
+COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-
-CMD uvicorn src.api.main:app --host 0.0.0.0 --port ${PORT:-8000}
+COPY backend/app ./app
+COPY --from=frontend /frontend/dist /project/frontend/dist
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

@@ -1,0 +1,18 @@
+# Render reads this file to create the service: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: ask-my-docs
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      # sync: false means Render asks for the value, so secrets stay out of Git.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CO_API_KEY
+        sync: false
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false

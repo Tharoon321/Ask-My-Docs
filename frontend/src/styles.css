@@ -1,0 +1,195 @@
+* {
+  margin: 0;
+  box-sizing: border-box;
+}
+
+body {
+  color-scheme: dark;
+  min-height: 100vh;
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.6;
+  color: #f8fafc;
+  background: linear-gradient(135deg, #0f172a, #1e1b4b, #312e81) fixed;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+  max-width: 1300px;
+  height: 100vh;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.panel {
+  min-width: 0;
+  padding: 24px;
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+}
+
+.muted,
+small {
+  color: #cbd5e1;
+}
+
+/* Buttons and inputs */
+button,
+.button {
+  display: block;
+  padding: 12px 20px;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  color: white;
+  background: #6d28d9;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+  background: #7c3aed;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secondary {
+  width: 100%;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+:focus-visible,
+.button:focus-within {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+/* Hidden visually, but still reachable with the keyboard */
+input[type="file"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+}
+
+/* Documents */
+aside > * + * {
+  margin-top: 14px;
+}
+
+aside ul {
+  padding-left: 20px;
+}
+
+aside li,
+.status,
+.message {
+  overflow-wrap: anywhere;
+}
+
+.status {
+  min-height: 1.6em;
+  color: #67e8f9;
+}
+
+/* Chat */
+.chat {
+  display: flex;
+  flex-direction: column;
+}
+
+.messages {
+  flex: 1;
+  margin: 16px 0;
+  overflow-y: auto;
+}
+
+.message {
+  width: fit-content;
+  max-width: 80%;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+}
+
+.message.user {
+  margin-left: auto;
+  background: #6d28d9;
+}
+
+.message.error {
+  background: #7f1d1d;
+}
+
+.message p {
+  white-space: pre-wrap;
+}
+
+details {
+  margin-top: 10px;
+}
+
+summary {
+  color: #67e8f9;
+  cursor: pointer;
+}
+
+blockquote {
+  max-height: 220px;
+  margin-top: 6px;
+  padding-left: 12px;
+  overflow-y: auto;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+  color: #cbd5e1;
+  border-left: 2px solid #22d3ee;
+}
+
+small {
+  display: block;
+  margin-top: 10px;
+}
+
+form {
+  display: flex;
+  gap: 12px;
+}
+
+form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  font: inherit;
+  color: white;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+}
+
+form input::placeholder {
+  color: #cbd5e1;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .chat {
+    min-height: 75vh;
+  }
+
+  .message {
+    max-width: 100%;
+  }
+}
