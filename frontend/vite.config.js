@@ -3,6 +3,8 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react()],
+  // Keep fonts and images as files: the security policy blocks fonts inside the CSS.
+  build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 1200 },
   // In development, send API calls to the FastAPI server.
   server: { proxy: { "/api": "http://127.0.0.1:8000" } },
 });

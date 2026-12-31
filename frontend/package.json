@@ -7,8 +7,13 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^6.0.2",
+    "@react-three/fiber": "^9.8.2",
+    "fflate": "^0.8.4",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.2.0",

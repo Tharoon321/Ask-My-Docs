@@ -1,0 +1,500 @@
+/* A pale desk, white paper, dark ink, and one highlighter. */
+:root {
+  --desk: #d5e0e6;
+  --desk-shade: #bccbd4;
+  --paper: #ffffff;
+  --ink: #13233a;
+  --pencil: #475a6b;
+  --marker: #ffe04d;
+  --red-pen: #a61b2b;
+  --shadow: 0 1px 2px rgb(19 35 58 / 0.12), 0 14px 34px rgb(19 35 58 / 0.14);
+}
+
+* {
+  margin: 0;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #8296a5 transparent;
+}
+
+body {
+  font-family: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--desk);
+  overflow-x: hidden;
+}
+
+h1,
+h2 {
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+mark {
+  padding: 0 0.15em;
+  color: inherit;
+  background: var(--marker);
+}
+
+small {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--pencil);
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  color: var(--pencil);
+}
+
+.sheet {
+  background: var(--paper);
+  border-radius: 3px;
+  box-shadow: var(--shadow);
+}
+
+/* The 3D scene fills the first screen, behind everything else */
+.stage {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100dvh;
+  pointer-events: none;
+}
+
+.login,
+.workspace,
+.loading {
+  position: relative;
+}
+
+/* The area the papers fly to. Dragging it spins them. */
+.spot {
+  min-height: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.spot:active {
+  cursor: grabbing;
+}
+
+/* Buttons and inputs */
+button,
+.button {
+  display: block;
+  padding: 11px 18px;
+  font: inherit;
+  font-weight: 650;
+  text-align: center;
+  color: var(--paper);
+  background: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 0 4px 0 #050d18;
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+  background: #24405f;
+}
+
+/* Real keys go down when you press them */
+button:active,
+.button:active {
+  box-shadow: 0 1px 0 #050d18;
+  translate: 0 3px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+  translate: none;
+  cursor: not-allowed;
+}
+
+.secondary {
+  color: var(--ink);
+  background: var(--desk);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.secondary:hover {
+  background: var(--desk-shade);
+}
+
+.link {
+  padding: 4px 0;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  background: none;
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible,
+.button:focus-within {
+  outline: 3px solid #1f6feb;
+  outline-offset: 2px;
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 13px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid #8296a5;
+  border-radius: 6px;
+}
+
+input::placeholder {
+  color: var(--pencil);
+}
+
+/* Hidden visually, but still reachable with the keyboard */
+input[type="file"] {
+  position: absolute;
+  width: 1px;
+  opacity: 0;
+}
+
+/* Login */
+.login {
+  display: grid;
+  grid-template: auto 1fr / 1fr minmax(320px, 400px);
+  gap: 8px 48px;
+  min-height: 100dvh;
+  padding: 40px clamp(20px, 6vw, 96px);
+}
+
+.login-words {
+  max-width: 34rem;
+  font-size: 1.2rem;
+}
+
+.login-words h1 {
+  margin-bottom: 10px;
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  font-weight: 800;
+}
+
+.login-words .link {
+  margin-top: 6px;
+  font-size: 1rem;
+}
+
+.login-form {
+  display: grid;
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  gap: 18px;
+  padding: 36px 32px 28px;
+}
+
+.login-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.login-form small {
+  font-weight: 400;
+}
+
+.error {
+  color: var(--red-pen);
+}
+
+.error:empty {
+  display: none;
+}
+
+/* Workspace */
+.workspace {
+  display: grid;
+  grid-template: auto 1fr / 5fr 6fr;
+  gap: 12px 36px;
+  max-width: 1500px;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: 16px 28px 28px;
+}
+
+.workspace header {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.workspace header strong {
+  margin-right: auto;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace .spot {
+  display: grid;
+  flex: 1 1 320px;
+  place-items: end center;
+  min-height: 220px;
+  color: var(--pencil);
+}
+
+.documents {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  max-width: 520px;
+}
+
+.documents h2 {
+  font-size: 1.1rem;
+}
+
+/* About three rows, then the list scrolls */
+.documents ul {
+  max-height: 124px;
+  padding: 0 8px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.documents li {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--desk-shade);
+}
+
+.documents li span,
+.status,
+.message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.documents li button {
+  flex: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.actions > * {
+  flex: 1 1 auto;
+}
+
+.status:empty {
+  display: none;
+}
+
+/* Chat */
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 12px 12px 0;
+  padding: 28px clamp(18px, 3vw, 44px);
+  /* Two more pages lying underneath */
+  box-shadow:
+    5px 5px 0 -1px #f4f8fa,
+    5px 5px 0 0 #b3c3cd,
+    10px 10px 0 -1px #eaf0f3,
+    10px 10px 0 0 #b3c3cd,
+    0 24px 50px rgb(19 35 58 / 0.18);
+}
+
+.messages {
+  flex: 1;
+  margin-bottom: 18px;
+  overflow-y: auto;
+}
+
+.empty {
+  display: grid;
+  gap: 10px;
+  max-width: 32rem;
+  color: var(--pencil);
+}
+
+.empty h1 {
+  font-size: clamp(1.8rem, 3.4vw, 2.7rem);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.message {
+  max-width: 68ch;
+  margin-bottom: 26px;
+}
+
+.message p {
+  white-space: pre-wrap;
+}
+
+.message.user {
+  margin-bottom: 8px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.message.error {
+  color: var(--red-pen);
+}
+
+.message small,
+details {
+  margin-top: 8px;
+}
+
+summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+blockquote {
+  max-height: 220px;
+  margin-top: 8px;
+  padding: 12px 16px;
+  overflow-y: auto;
+  font-size: 0.93rem;
+  white-space: pre-wrap;
+  background: #eef3f5;
+}
+
+.searching {
+  color: var(--pencil);
+}
+
+.chat form {
+  display: flex;
+  gap: 12px;
+}
+
+/* Movement, only when it is turned on */
+[data-motion="on"] .tilt {
+  transform: perspective(1100px) rotateY(calc(var(--pointer-x, 0) * 7deg))
+    rotateX(calc(var(--pointer-y, 0) * -6deg));
+  transition: transform 0.25s ease-out;
+}
+
+[data-motion="on"] .chat {
+  animation: swing-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-motion="on"] .message {
+  transform-origin: top;
+  animation: unfold 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-motion="on"] mark {
+  background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 / 100% 100%;
+  animation: highlight 0.7s 0.35s ease-out backwards;
+}
+
+@keyframes swing-in {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) translateX(120px) rotateY(-50deg);
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-80deg);
+  }
+}
+
+@keyframes highlight {
+  from {
+    background-size: 0 100%;
+  }
+}
+
+@media (max-width: 800px) {
+  .login {
+    grid-template: auto 240px auto / 1fr;
+    padding-top: 24px;
+  }
+
+  .login-form {
+    grid-area: auto;
+  }
+
+  .workspace {
+    grid-template: none;
+    height: auto;
+    padding: 14px 16px 20px;
+  }
+
+  .workspace header {
+    gap: 16px;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  .username {
+    display: none;
+  }
+
+  aside {
+    gap: 12px;
+  }
+
+  .workspace .spot {
+    flex: none;
+    height: 220px;
+  }
+
+  .documents {
+    max-width: none;
+  }
+
+  .chat {
+    min-height: 75dvh;
+  }
+
+  /* The question box stays in reach however long the chat gets */
+  .chat form {
+    position: sticky;
+    bottom: 0;
+    padding: 12px 0;
+    background: var(--paper);
+  }
+
+  .messages > :last-child {
+    scroll-margin-bottom: 90px;
+  }
+}
